@@ -1,62 +1,37 @@
-# Dot-Flow: Braille OCR System
+# DotFlow · 점자 OCR 및 점역 API
 
-시각장애인의 정보 접근성을 돕기 위해 개발한 **점자 OCR 시스템**입니다.  
-사진으로 찍은 점자를 인식하여 텍스트로 변환하고, 맥락에 따라 발생하는 오류를 보정하는 기능을 포함합니다.  
+인하대학교 컴퓨터공학과 3인 팀 캡스톤디자인 프로젝트(2024.08–12)의 **점자 검출(RetinaNet) 및 점역 API** 저장소입니다.
 
-## 📌 프로젝트 개요
-- **목표**: 점자 이미지를 텍스트로 변환하고, 비시각장애인도 점자를 쉽게 확인할 수 있도록 지원
-- **핵심 기능**
-  - 📷 점자 인식 (RetinaNet 기반 OCR 모델)
-  - 🔤 점역 (Liblouis 오픈소스 기반, 한국어 점자 규칙 확장 적용)
-  - 🧩 맥락 오류 보정 (GPT API 활용)
-  - 🎨 사용자 친화적 UI (스크롤 제거, 큰 버튼/색상 대비 → 저시력자 고려 UX)
+- **수상**: 2024 인하대학교 SW중심대학 캡스톤디자인 성과발표회 우수상 (SW융합대학장상, 2024.12.17)
+- **상세 정리**: [배기헌 포트폴리오 (Notion)](https://baegiheon.notion.site/39b96199efb380d7aa4bc0557cc98a01)
 
-## 🏗️ 프로젝트 구조
-레포지토리는 학습 환경과 배포 환경을 분리하여 구성했습니다.
-```
-├── model/ # 경량화된 모델 및 배포용 코드
-│ ├── inference.py # OCR + 점역 실행 스크립트
-│ ├── api/ # 서버 배포용 API 코드
-│ └── utils/ # 전처리/후처리 모듈
-│
-├── model_train/ # 학습용 코드 및 실험 환경
-│ ├── dataset/ # 학습 데이터셋 구성
-│ ├── train.py # RetinaNet 학습 코드
-│ ├── eval.py # 모델 평가 스크립트
-│ └── configs/ # 하이퍼파라미터 및 설정
-│
-└── README.md
-```
+## 프로젝트 개요
 
-- **`model`**  
-  - 서버 배포용 경량 모델 포함  
-  - 실시간 점자 OCR + 점역 + 맥락 보정 실행 가능  
+사진으로 찍은 한국어 점자 이미지를 검출하고 텍스트로 점역해, 비시각장애인과 저시력자도 점자 문서를 확인할 수 있도록 돕는 시스템입니다.
 
-- **`model_train`**  
-  - 학습과 성능 개선을 위한 무거운 코드  
-  - 주기적으로 서버 외부에서 실행 후, 결과 모델을 `model`로 이관  
+1. 입력 이미지에서 RetinaNet으로 점자 셀 영역 검출
+2. 검출된 점자 패턴을 한국어 점자 규칙으로 변환
+3. 후처리 및 API 응답 반환
 
-## ⚙️ 주요 기술 스택
-- **모델 학습**: PyTorch, RetinaNet
-- **점역 엔진**: [Liblouis](https://github.com/liblouis/liblouis), 한국어 점자 규칙 추가
-- **맥락 보정**: OpenAI GPT API
-- **환경 분리**:  
-  - 학습: GPU 서버 (`model_train`)  
-  - 배포: AWS Lambda/EC2 (`model`)
+## 저장소 구조
 
-## 🚀 워크플로우
-1. 입력 이미지에서 점자 블록 검출 (RetinaNet)
-2. 블록별 점자 → 점자 규칙 기반 텍스트 변환 (Liblouis)
-3. 변환된 텍스트에서 맥락 오류 검출 및 수정 (GPT API)
-4. 사용자에게 최종 텍스트 제공
+| 경로 | 설명 |
+| --- | --- |
+| `OCR/pytorch_retinanet/` | RetinaNet 모델·앵커·손실 함수 구현 |
+| `OCR/braille_utils/` | 점자 셀 매핑 및 점역 유틸리티 |
+| `OCR/data_utils/` | 학습·추론용 데이터 로더 및 전처리 |
+| `OCR/model/`, `OCR/weights/` | 추론 모델 래퍼 및 가중치 경로 |
+| `OCR/local_config.py` | 로컬 경로·환경 설정 |
+| `api.py`, `run.py` | 점역 추론 API 엔트리포인트 |
+| `scripts/`, `appspec.yml` | AWS CodeDeploy 배포 스크립트 (`before_install.sh`, `after_install.sh`, `start_server.sh`, `stop_server.sh`) |
+| `requirements.txt` | Python 의존성 목록 |
 
-## 📊 성과
-- OCR 인식 정확도: **93% → 98%** (맥락 보정 추가 후)  
-- 캡스톤 디자인 경진대회 **수상**  
-- 실제 점자 출판사와의 인터뷰 및 자료 확보를 통해 UX·기능 개선
+## 기술 스택
 
-## 👥 기여
-- **배기헌**: 모델 학습/경량화, 점역 규칙 적용, 워크플로우 설계, API 구현  
-- 팀원: 데이터 수집, UX/UI 구현
+- **Model**: Python, PyTorch, RetinaNet
+- **Serving & Deploy**: Python API, AWS CodeDeploy (`appspec.yml`), GitHub Actions
 
----
+## 담당 역할 (3인 팀)
+
+- **배기헌**: 점자책 학습 자료 확보, 라벨 수정 도구 제작, 점자 셀 배열에 맞춘 RetinaNet 앵커 조정
+- **팀 성과**: 점역 API 배포, 2024 캡스톤디자인 성과발표회 우수상 수상
